@@ -149,18 +149,13 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // =====================================================================
-        // KONFIGURASI FIREBASE
+        // KONFIGURASI FIREBASE KELOMPOK 51 (SIAP VERCEL)
         // =====================================================================
-        // INFO PENTING: Karena aplikasi ini berjalan di dalam Immersive environment, 
-        // kita menggunakan __firebase_config bawaan sistem agar terhindar dari Error Auth.
-        // Jika Anda memindahkan file HTML ini ke server Anda sendiri (Hosting sendiri), 
-        // hapus komentar configKelompok51 di bawah ini dan gunakan config tersebut!
-        
-        const configKelompok51 = {
+        const firebaseConfig = {
             apiKey: "AIzaSyCQyvNYDsQULKzpbBFDq89KAf20fI0J2fY",
             authDomain: "kkn-kelompok-51.firebaseapp.com",
             projectId: "kkn-kelompok-51",
@@ -170,11 +165,7 @@
             measurementId: "G-PSZCZ660YV"
         };
 
-        const envAppId = typeof __app_id !== 'undefined' ? __app_id : 'kkn-kelompok-51-app';
-        const activeConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : configKelompok51;
-        const initialToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
-
-        const app = initializeApp(activeConfig);
+        const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
         const auth = getAuth(app);
 
@@ -231,19 +222,15 @@
 
         const daysOfWeek = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
-        // Path Dokumen di Firebase (Aturan Wajib Immersive: artifacts/appId/public/data/collection)
-        const docRef = doc(db, 'artifacts', envAppId, 'public', 'data', 'kkn_schedule', 'main');
+        // Path Dokumen di Firebase (Nama folder/dokumen yang rapi)
+        const docRef = doc(db, 'jadwal_kkn', 'data_utama');
 
         async function initApp() {
             try {
-                // Auth Rule 3: Auth Before Queries
-                if (initialToken) {
-                    await signInWithCustomToken(auth, initialToken);
-                } else {
-                    await signInAnonymously(auth);
-                }
+                // Wajib login anonim agar diizinkan Firebase untuk menyimpan
+                await signInAnonymously(auth);
                 
-                // Mendengarkan perubahan data secara realtime (Rule 2 & Mandatory Error Handling)
+                // Mendengarkan perubahan data secara realtime
                 onSnapshot(docRef, (snapshot) => {
                     if (snapshot.exists()) {
                         currentEvents = snapshot.data().schedule || {};
