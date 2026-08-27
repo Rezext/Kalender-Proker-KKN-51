@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalender Program Kerja KKN Desa Baramban</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        /* Styling khusus untuk cetak PDF agar rapi */
+        @media print {
+            body { background-color: #ffffff; }
+            .no-print { display: none !important; }
+            .print-break { page-break-before: always; }
+            .calendar-cell { break-inside: avoid; }
+            .shadow-sm, .shadow-md { box-shadow: none !important; }
+        }
+        /* Efek scrollbar yang lebih rapi */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="text-slate-800 p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto mb-8 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div>
+            <h1 class="text-3xl md:text-4xl font-bold text-slate-900">Kalender Program Kerja KKN</h1>
+            <p class="text-slate-600 mt-2 text-lg">Lokasi: Desa Baramban | 4 September - 4 Oktober</p>
+        </div>
+        <button onclick="window.print()" class="no-print bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded-xl shadow-md transition duration-300 flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z" clip-rule="evenodd" />
+            </svg>
+            Cetak PDF
+        </button>
+    </div>
+
+    <div class="max-w-6xl mx-auto bg-white p-5 rounded-2xl shadow-sm border border-slate-200 mb-8">
+        <h3 class="font-semibold text-slate-700 mb-3 text-sm uppercase tracking-wider">Keterangan Warna (Legenda):</h3>
+        <div class="flex flex-wrap gap-4">
+            <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full bg-blue-500 border border-blue-600"></div><span class="text-sm">Proker Utama (Bulanan)</span></div>
+            <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full bg-green-500 border border-green-600"></div><span class="text-sm">Proker Mingguan (Rutin)</span></div>
+            <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full bg-yellow-400 border border-yellow-500"></div><span class="text-sm">Prepare / Finishing (Persiapan)</span></div>
+            <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full bg-slate-300 border border-slate-400"></div><span class="text-sm">Free / Libur</span></div>
+            <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full bg-purple-500 border border-purple-600"></div><span class="text-sm">Event Puncak / Khusus</span></div>
+            <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full bg-red-500 border border-red-600"></div><span class="text-sm">Perjalanan (Datang/Pulang)</span></div>
+        </div>
+    </div>
+
+    <div id="calendar-container" class="max-w-6xl mx-auto space-y-8">
+        <!-- Kalender akan di-render di sini oleh JavaScript -->
+    </div>
+
+    <div class="max-w-6xl mx-auto mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 print-break">
+        <div class="bg-indigo-50 border-l-4 border-indigo-500 p-6 rounded-r-2xl">
+            <h3 class="font-bold text-indigo-900 text-lg mb-2 flex items-center gap-2">
+                📖 Proker Harian (Fleksibel)
+            </h3>
+            <p class="text-indigo-800 text-sm leading-relaxed mb-2">
+                <strong>Bimbingan Belajar (Open House Posko):</strong> Dilaksanakan pada hari-hari tertentu dengan jadwal yang disesuaikan (di luar jam sekolah). Target utama adalah anak-anak SD dan SMP untuk mata pelajaran tertentu.
+            </p>
+        </div>
+        <div class="bg-pink-50 border-l-4 border-pink-500 p-6 rounded-r-2xl">
+            <h3 class="font-bold text-pink-900 text-lg mb-2 flex items-center gap-2">
+                📸 Proker Tentatif (Menyesuaikan Waktu Luang)
+            </h3>
+            <p class="text-pink-800 text-sm leading-relaxed mb-2">
+                <strong>Promosi Pariwisata Desa:</strong> Melakukan kampanye dan publikasi media sosial secara masif terkait potensi desa Baramban. Dilakukan secara kondisional oleh seluruh anggota di sela-sela waktu luang.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Data Jadwal KKN berdasarkan instruksi
+        // Format Tipe: 'main' (Utama), 'weekly' (Mingguan), 'prep' (Persiapan), 'free' (Libur), 'peak' (Puncak), 'travel' (Perjalanan)
+        const events = {
+            "2026-09-04": [{ title: "Keberangkatan", type: "travel", detail: "Perjalanan seluruh anggota KKN menuju lokasi posko Desa Baramban." }],
+            "2026-09-05": [
+                { title: "Observasi & Adaptasi", type: "main", detail: "Pendekatan sosial, perkenalan diri, dan identifikasi potensi desa." },
+                { title: "Senam Pagi", type: "weekly", detail: "Senam kebugaran bersama warga desa." }
+            ],
+            "2026-09-06": [
+                { title: "Observasi & Adaptasi", type: "main", detail: "Lanjutan pendekatan dan sosialisasi dengan warga." },
+                { title: "Senam Pagi", type: "weekly", detail: "Senam kebugaran bersama warga desa." }
+            ],
+            "2026-09-07": [{ title: "Observasi & Adaptasi", type: "main", detail: "Lanjutan pendekatan dan sosialisasi dengan warga." }],
+            "2026-09-08": [{ title: "Observasi & Adaptasi", type: "main", detail: "Lanjutan pendekatan dan sosialisasi dengan warga." }],
+            "2026-09-09": [{ title: "Observasi & Adaptasi", type: "main", detail: "Lanjutan pendekatan dan sosialisasi dengan warga." }],
+            "2026-09-10": [
+                { title: "Prepare Maulid", type: "prep", detail: "Persiapan peringatan Maulid Nabi/Burdah." },
+                { title: "Maulid/Burdah (Malam)", type: "peak", detail: "Pelaksanaan peringatan Maulid Nabi pada malam Jumat." }
+            ],
+            "2026-09-11": [
+                { title: "Free / Prepare", type: "free", detail: "Hari libur & persiapan proker selanjutnya." },
+                { title: "Bakti Sosial Masjid", type: "weekly", detail: "Gotong royong membersihkan masjid (khusus anggota KKN)." }
+            ],
+            "2026-09-12": [
+                { title: "Free / Prepare", type: "free", detail: "Hari libur & persiapan proker selanjutnya." },
+                { title: "Senam Pagi", type: "weekly", detail: "Senam kebugaran bersama warga desa." }
+            ],
+            "2026-09-13": [
+                { title: "Free / Prepare", type: "free", detail: "Hari libur & persiapan proker selanjutnya." },
+                { title: "Senam Pagi", type: "weekly", detail: "Senam kebugaran bersama warga desa." }
+            ],
+            "2026-09-14": [{ title: "Bakti Pendidikan", type: "main", detail: "Mengajar ngaji di TPA atau mengajar di sekolah (SD/SMP/SMA)." }],
+            "2026-09-15": [{ title: "Bakti Pendidikan", type: "main", detail: "Mengajar ngaji di TPA atau mengajar di sekolah (SD/SMP/SMA)." }],
+            "2026-09-16": [{ title: "Bakti Pendidikan", type: "main", detail: "Mengajar ngaji di TPA atau mengajar di sekolah (SD/SMP/SMA)." }],
+            "2026-09-17": [{ title: "Bakti Pendidikan", type: "main", detail: "Mengajar ngaji di TPA atau mengajar di sekolah (SD/SMP/SMA)." }],
+            "2026-09-18": [{ title: "Bakti Pendidikan", type: "main", detail: "Mengajar ngaji di TPA atau mengajar di sekolah (SD/SMP/SMA)." }],
+            "2026-09-19": [
+                { title: "Prepare Sosialisasi", type: "prep", detail: "Persiapan proker Sosialisasi BUMDes." },
+                { title: "Senam Pagi", type: "weekly", detail: "Senam kebugaran bersama warga desa." }
+            ],
+            "2026-09-20": [
+                { title: "Prepare Sosialisasi", type: "prep", detail: "Persiapan proker Sosialisasi BUMDes." },
+                { title: "Senam Pagi", type: "weekly", detail: "Senam kebugaran bersama warga desa." }
+            ],
+            "2026-09-21": [{ title: "Prepare Sosialisasi", type: "prep", detail: "Persiapan proker Sosialisasi BUMDes." }],
+            "2026-09-22": [{ title: "Prepare Sosialisasi", type: "prep", detail: "Persiapan proker Sosialisasi BUMDes." }],
+            "2026-09-23": [{ title: "Prepare Sosialisasi", type: "prep", detail: "Persiapan proker Sosialisasi BUMDes." }],
+            "2026-09-24": [{ title: "Prepare Sosialisasi", type: "prep", detail: "Persiapan proker Sosialisasi BUMDes." }],
+            "2026-09-25": [
+                { title: "Prepare Sosialisasi", type: "prep", detail: "Persiapan proker Sosialisasi BUMDes." },
+                { title: "Bakti Sosial Masjid", type: "weekly", detail: "Gotong royong membersihkan masjid (khusus anggota KKN)." }
+            ],
+            "2026-09-26": [
+                { title: "Sosialisasi BUMDes", type: "peak", detail: "Pelaksanaan edukasi dan sosialisasi pemberdayaan BUMDes." },
+                { title: "Senam Pagi", type: "weekly", detail: "Senam kebugaran bersama warga desa." }
+            ],
+            "2026-09-27": [
+                { title: "Infrastruktur", type: "main", detail: "Pembuatan batas RT / Peta Lokasi / Penerangan Jalan." },
+                { title: "Senam Pagi", type: "weekly", detail: "Senam kebugaran bersama warga desa." }
+            ],
+            "2026-09-28": [{ title: "Infrastruktur", type: "main", detail: "Pembuatan batas RT / Peta Lokasi / Penerangan Jalan." }],
+            "2026-09-29": [{ title: "Infrastruktur", type: "main", detail: "Pembuatan batas RT / Peta Lokasi / Penerangan Jalan." }],
+            "2026-09-30": [{ title: "Infrastruktur", type: "main", detail: "Pembuatan batas RT / Peta Lokasi / Penerangan Jalan." }],
+            "2026-10-01": [{ title: "Finishing & Prepare", type: "prep", detail: "Penyelesaian akhir dan persiapan after-movie." }],
+            "2026-10-02": [
+                { title: "Finishing", type: "prep", detail: "Penyelesaian persiapan acara puncak." },
+                { title: "Malam Keakraban", type: "peak", detail: "Pemutaran after-movie dan perpisahan dengan warga." }
+            ],
+            "2026-10-03": [
+                { title: "Prepare Pulang", type: "prep", detail: "Beres-beres area posko persiapan pulang." },
+                { title: "Senam Pagi", type: "weekly", detail: "Senam kebugaran terakhir." }
+            ],
+            "2026-10-04": [
+                { title: "Kepulangan", type: "travel", detail: "Perjalanan pulang meninggalkan lokasi KKN." }
+            ]
+        };
+
+        // Konfigurasi CSS berdasarkan tipe event
+        const typeStyles = {
+            main: "bg-blue-100 text-blue-800 border-blue-300 hover:bg-blue-200",
+            weekly: "bg-green-100 text-green-800 border-green-300 hover:bg-green-200",
+            prep: "bg-yellow-100 text-yellow-800 border-yellow-300 hover:bg-yellow-200",
+            free: "bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200",
+            peak: "bg-purple-100 text-purple-800 border-purple-300 hover:bg-purple-200 font-semibold shadow-sm",
+            travel: "bg-red-100 text-red-800 border-red-300 hover:bg-red-200 font-semibold"
+        };
+
+        const daysOfWeek = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+        function generateMonthHTML(year, month, monthName, startDayIndex, totalDays) {
+            let html = `
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-800 text-white p-4 text-center">
+                        <h2 class="text-xl font-bold uppercase tracking-wider">${monthName} ${year}</h2>
+                    </div>
+                    <div class="grid grid-cols-7 gap-px bg-slate-200">
+            `;
+
+            // Render Header Hari (Minggu, Senin, ...)
+            daysOfWeek.forEach(day => {
+                const isWeekend = day === 'Minggu' || day === 'Sabtu';
+                const color = isWeekend ? 'text-red-500' : 'text-slate-700';
+                html += `<div class="bg-slate-50 text-center py-2 text-sm font-semibold ${color}">${day}</div>`;
+            });
+
+            // Render Slot Kosong Sebelum Tanggal 1
+            let currentDayOfWeek = 0;
+            while (currentDayOfWeek < startDayIndex) {
+                html += `<div class="bg-white min-h-[120px] p-2 calendar-cell hidden md:block"></div>`; // Hidden in very small screens maybe, but keep for grid structure
+                currentDayOfWeek++;
+            }
+
+            // Render Tanggal dan Event
+            for (let day = 1; day <= totalDays; day++) {
+                // Format tanggal YYYY-MM-DD
+                const dateString = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dailyEvents = events[dateString] || [];
+                
+                const isWeekend = (currentDayOfWeek % 7 === 0) || (currentDayOfWeek % 7 === 6);
+                const dayColor = isWeekend ? 'text-red-600 font-bold' : 'text-slate-800 font-semibold';
+                const bgToday = dailyEvents.length > 0 ? 'bg-white' : 'bg-slate-50/50';
+
+                html += `<div class="calendar-cell min-h-[120px] p-1.5 md:p-2 border-t border-slate-100 ${bgToday} relative group transition-colors">
+                            <div class="text-right text-sm ${dayColor} mb-2">${day}</div>
+                            <div class="space-y-1">`;
+                
+                // Render setiap kegiatan (Pill/Badge) pada hari tersebut
+                dailyEvents.forEach(evt => {
+                    html += `
+                        <div class="relative group/tooltip cursor-default">
+                            <div class="text-[10px] md:text-xs px-2 py-1.5 rounded-lg border leading-tight line-clamp-2 md:line-clamp-none ${typeStyles[evt.type]} transition-all duration-200">
+                                ${evt.title}
+                            </div>
+                            <!-- Tooltip (Hanya muncul saat di-hover, disembunyikan saat cetak) -->
+                            <div class="no-print absolute z-10 bottom-full left-1/2 transform -translate-x-1/2 mb-1 hidden group-hover/tooltip:block w-48 bg-slate-900 text-white text-xs rounded py-2 px-3 shadow-xl pointer-events-none">
+                                <strong class="block mb-1 border-b border-slate-700 pb-1">${evt.title}</strong>
+                                <span>${evt.detail}</span>
+                                <div class="absolute top-full left-1/2 transform -translate-x-1/2 -mt-px w-0 h-0 border-x-4 border-x-transparent border-t-4 border-t-slate-900"></div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `   </div>
+                        </div>`;
+                currentDayOfWeek++;
+            }
+
+            // Render Slot Kosong Setelah Tanggal Terakhir
+            while (currentDayOfWeek % 7 !== 0) {
+                html += `<div class="bg-white min-h-[120px] p-2 calendar-cell hidden md:block"></div>`;
+                currentDayOfWeek++;
+            }
+
+            html += `
+                    </div>
+                </div>
+            `;
+            return html;
+        }
+
+        window.onload = function() {
+            const container = document.getElementById('calendar-container');
+            
+            // September 2026: 30 Hari, Dimulai pada hari Selasa (Index 2: Minggu=0, Senin=1, Selasa=2)
+            const septHTML = generateMonthHTML(2026, 9, "September", 2, 30);
+            
+            // Oktober 2026: Hanya menampilkan baris pertama sampai tanggal 4
+            // 1 Oktober 2026 adalah hari Kamis (Index 4)
+            // Meskipun Oktober ada 31 hari, kita hanya men-generate sampai tanggal 5 agar kalender tidak terlalu panjang (fokus pada masa KKN)
+            const octHTML = generateMonthHTML(2026, 10, "Oktober (Minggu Terakhir KKN)", 4, 4);
+
+            container.innerHTML = septHTML + octHTML;
+        };
+    </script>
+</body>
+</html>
