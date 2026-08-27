@@ -6,225 +6,368 @@
     <title>Kalender Program Kerja KKN Desa Baramban</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
-        /* Styling khusus untuk cetak PDF agar rapi */
+        body { transition: background-color 0.3s, color 0.3s; }
+        
         @media print {
-            body { background-color: #ffffff; }
+            body { background-color: #ffffff !important; color: #000 !important; }
             .no-print { display: none !important; }
             .print-break { page-break-before: always; }
             .calendar-cell { break-inside: avoid; }
             .shadow-sm, .shadow-md { box-shadow: none !important; }
+            /* Memastikan warna bg tercetak */
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         }
-        /* Efek scrollbar yang lebih rapi */
+
         ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #f1f1f1; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        
+        .modal-open { overflow: hidden; }
     </style>
 </head>
-<body class="text-slate-800 p-4 md:p-8">
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-200 transition-colors duration-300 min-h-screen">
 
-    <div class="max-w-6xl mx-auto mb-8 flex flex-col md:flex-row justify-between items-center gap-4">
-        <div>
-            <h1 class="text-3xl md:text-4xl font-bold text-slate-900">Kalender Program Kerja KKN</h1>
-            <p class="text-slate-600 mt-2 text-lg">Lokasi: Desa Baramban | 4 September - 4 Oktober</p>
+    <div class="max-w-7xl mx-auto p-4 md:p-8">
+        <!-- Header & Actions -->
+        <div class="mb-8 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+            <div>
+                <h1 class="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white transition-colors">Kalender KKN Desa Baramban</h1>
+                <p class="text-slate-600 dark:text-slate-400 mt-2 text-lg">Kelompok 51 | 4 September - 4 Oktober 2026</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 no-print">
+                <!-- Theme Toggle -->
+                <button id="themeToggle" class="p-2.5 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                    <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-700 dark:text-slate-300 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+                    <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                </button>
+                <!-- Edit Mode Toggle -->
+                <button id="editToggle" class="flex items-center gap-2 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-medium py-2 px-4 rounded-xl shadow-sm transition-colors border border-transparent">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                    <span id="editText">Mode Edit</span>
+                </button>
+                <!-- Print Button -->
+                <button onclick="window.print()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-xl shadow-sm transition-colors flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z" clip-rule="evenodd" /></svg>
+                    Cetak PDF
+                </button>
+            </div>
         </div>
-        <button onclick="window.print()" class="no-print bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded-xl shadow-md transition duration-300 flex items-center gap-2">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z" clip-rule="evenodd" />
-            </svg>
-            Cetak PDF
-        </button>
-    </div>
 
-    <div class="max-w-6xl mx-auto bg-white p-5 rounded-2xl shadow-sm border border-slate-200 mb-8">
-        <h3 class="font-semibold text-slate-700 mb-3 text-sm uppercase tracking-wider">Keterangan Warna (Legenda):</h3>
-        <div class="flex flex-wrap gap-4">
-            <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full bg-blue-500 border border-blue-600"></div><span class="text-sm">Proker Utama (Bulanan)</span></div>
-            <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full bg-green-500 border border-green-600"></div><span class="text-sm">Proker Mingguan (Rutin)</span></div>
-            <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full bg-yellow-400 border border-yellow-500"></div><span class="text-sm">Prepare / Finishing (Persiapan)</span></div>
-            <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full bg-slate-300 border border-slate-400"></div><span class="text-sm">Free / Libur</span></div>
-            <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full bg-purple-500 border border-purple-600"></div><span class="text-sm">Event Puncak / Khusus</span></div>
-            <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full bg-red-500 border border-red-600"></div><span class="text-sm">Perjalanan (Datang/Pulang)</span></div>
-        </div>
-    </div>
-
-    <div id="calendar-container" class="max-w-6xl mx-auto space-y-8">
-        <!-- Kalender akan di-render di sini oleh JavaScript -->
-    </div>
-
-    <div class="max-w-6xl mx-auto mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 print-break">
-        <div class="bg-indigo-50 border-l-4 border-indigo-500 p-6 rounded-r-2xl">
-            <h3 class="font-bold text-indigo-900 text-lg mb-2 flex items-center gap-2">
-                📖 Proker Harian (Fleksibel)
+        <!-- Legend -->
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 mb-8 transition-colors">
+            <h3 class="font-semibold text-slate-700 dark:text-slate-300 mb-4 text-sm uppercase tracking-wider flex justify-between">
+                <span>Keterangan Warna (Legenda):</span>
+                <span id="syncStatus" class="text-xs font-normal text-emerald-600 dark:text-emerald-400 flex items-center gap-1 hidden">
+                    <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span></span> Tersinkronisasi Real-time
+                </span>
             </h3>
-            <p class="text-indigo-800 text-sm leading-relaxed mb-2">
-                <strong>Bimbingan Belajar (Open House Posko):</strong> Dilaksanakan pada hari-hari tertentu dengan jadwal yang disesuaikan (di luar jam sekolah). Target utama adalah anak-anak SD dan SMP untuk mata pelajaran tertentu.
-            </p>
+            <div class="flex flex-wrap gap-4">
+                <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full bg-blue-100 dark:bg-blue-900 border border-blue-400"></div><span class="text-sm">Proker Utama</span></div>
+                <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full bg-green-100 dark:bg-green-900 border border-green-400"></div><span class="text-sm">Proker Mingguan</span></div>
+                <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full bg-yellow-100 dark:bg-yellow-900 border border-yellow-400"></div><span class="text-sm">Prepare / Persiapan</span></div>
+                <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-400"></div><span class="text-sm">Free / Libur</span></div>
+                <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full bg-purple-100 dark:bg-purple-900 border border-purple-400"></div><span class="text-sm">Event Puncak</span></div>
+                <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full bg-red-100 dark:bg-red-900 border border-red-400"></div><span class="text-sm">Perjalanan</span></div>
+            </div>
         </div>
-        <div class="bg-pink-50 border-l-4 border-pink-500 p-6 rounded-r-2xl">
-            <h3 class="font-bold text-pink-900 text-lg mb-2 flex items-center gap-2">
-                📸 Proker Tentatif (Menyesuaikan Waktu Luang)
-            </h3>
-            <p class="text-pink-800 text-sm leading-relaxed mb-2">
-                <strong>Promosi Pariwisata Desa:</strong> Melakukan kampanye dan publikasi media sosial secara masif terkait potensi desa Baramban. Dilakukan secara kondisional oleh seluruh anggota di sela-sela waktu luang.
-            </p>
+
+        <!-- Calendar Container -->
+        <div id="calendar-container" class="space-y-8 relative">
+            <!-- Loading Overlay -->
+            <div id="loadingOverlay" class="absolute inset-0 bg-white/80 dark:bg-slate-950/80 z-10 flex flex-col items-center justify-center rounded-2xl">
+                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mb-3"></div>
+                <p class="text-slate-600 dark:text-slate-300 font-medium">Memuat Jadwal Database...</p>
+            </div>
+            <!-- Kalender di-render oleh JS -->
+        </div>
+
+        <!-- Static Info Cards -->
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 print-break">
+            <div class="bg-indigo-50 dark:bg-indigo-900/30 border-l-4 border-indigo-500 p-6 rounded-r-2xl transition-colors">
+                <h3 class="font-bold text-indigo-900 dark:text-indigo-300 text-lg mb-2 flex items-center gap-2">📖 Proker Harian (Fleksibel)</h3>
+                <p class="text-indigo-800 dark:text-indigo-200 text-sm leading-relaxed">
+                    <strong>Bimbingan Belajar (Open House Posko):</strong> Bimbingan tambahan (les) di posko KKN dengan jam operasional khusus (di luar jam sekolah). Target sasaran utama adalah pelajar SD dan SMP.
+                </p>
+            </div>
+            <div class="bg-pink-50 dark:bg-pink-900/30 border-l-4 border-pink-500 p-6 rounded-r-2xl transition-colors">
+                <h3 class="font-bold text-pink-900 dark:text-pink-300 text-lg mb-2 flex items-center gap-2">📸 Proker Tentatif (Kondisional)</h3>
+                <p class="text-pink-800 dark:text-pink-200 text-sm leading-relaxed">
+                    <strong>Promosi Pariwisata Desa Baramban:</strong> Kampanye dan promosi digital masif terkait potensi wisata melalui media sosial pribadi anggota KKN di sela-sela waktu luang.
+                </p>
+            </div>
         </div>
     </div>
 
-    <script>
-        // Data Jadwal KKN berdasarkan instruksi
-        // Format Tipe: 'main' (Utama), 'weekly' (Mingguan), 'prep' (Persiapan), 'free' (Libur), 'peak' (Puncak), 'travel' (Perjalanan)
-        const events = {
-            "2026-09-04": [{ title: "Keberangkatan", type: "travel", detail: "Perjalanan seluruh anggota KKN menuju lokasi posko Desa Baramban." }],
-            "2026-09-05": [
-                { title: "Observasi & Adaptasi", type: "main", detail: "Pendekatan sosial, perkenalan diri, dan identifikasi potensi desa." },
-                { title: "Senam Pagi", type: "weekly", detail: "Senam kebugaran bersama warga desa." }
-            ],
-            "2026-09-06": [
-                { title: "Observasi & Adaptasi", type: "main", detail: "Lanjutan pendekatan dan sosialisasi dengan warga." },
-                { title: "Senam Pagi", type: "weekly", detail: "Senam kebugaran bersama warga desa." }
-            ],
-            "2026-09-07": [{ title: "Observasi & Adaptasi", type: "main", detail: "Lanjutan pendekatan dan sosialisasi dengan warga." }],
-            "2026-09-08": [{ title: "Observasi & Adaptasi", type: "main", detail: "Lanjutan pendekatan dan sosialisasi dengan warga." }],
-            "2026-09-09": [{ title: "Observasi & Adaptasi", type: "main", detail: "Lanjutan pendekatan dan sosialisasi dengan warga." }],
-            "2026-09-10": [
-                { title: "Prepare Maulid", type: "prep", detail: "Persiapan peringatan Maulid Nabi/Burdah." },
-                { title: "Maulid/Burdah (Malam)", type: "peak", detail: "Pelaksanaan peringatan Maulid Nabi pada malam Jumat." }
-            ],
-            "2026-09-11": [
-                { title: "Free / Prepare", type: "free", detail: "Hari libur & persiapan proker selanjutnya." },
-                { title: "Bakti Sosial Masjid", type: "weekly", detail: "Gotong royong membersihkan masjid (khusus anggota KKN)." }
-            ],
-            "2026-09-12": [
-                { title: "Free / Prepare", type: "free", detail: "Hari libur & persiapan proker selanjutnya." },
-                { title: "Senam Pagi", type: "weekly", detail: "Senam kebugaran bersama warga desa." }
-            ],
-            "2026-09-13": [
-                { title: "Free / Prepare", type: "free", detail: "Hari libur & persiapan proker selanjutnya." },
-                { title: "Senam Pagi", type: "weekly", detail: "Senam kebugaran bersama warga desa." }
-            ],
-            "2026-09-14": [{ title: "Bakti Pendidikan", type: "main", detail: "Mengajar ngaji di TPA atau mengajar di sekolah (SD/SMP/SMA)." }],
-            "2026-09-15": [{ title: "Bakti Pendidikan", type: "main", detail: "Mengajar ngaji di TPA atau mengajar di sekolah (SD/SMP/SMA)." }],
-            "2026-09-16": [{ title: "Bakti Pendidikan", type: "main", detail: "Mengajar ngaji di TPA atau mengajar di sekolah (SD/SMP/SMA)." }],
-            "2026-09-17": [{ title: "Bakti Pendidikan", type: "main", detail: "Mengajar ngaji di TPA atau mengajar di sekolah (SD/SMP/SMA)." }],
-            "2026-09-18": [{ title: "Bakti Pendidikan", type: "main", detail: "Mengajar ngaji di TPA atau mengajar di sekolah (SD/SMP/SMA)." }],
-            "2026-09-19": [
-                { title: "Prepare Sosialisasi", type: "prep", detail: "Persiapan proker Sosialisasi BUMDes." },
-                { title: "Senam Pagi", type: "weekly", detail: "Senam kebugaran bersama warga desa." }
-            ],
-            "2026-09-20": [
-                { title: "Prepare Sosialisasi", type: "prep", detail: "Persiapan proker Sosialisasi BUMDes." },
-                { title: "Senam Pagi", type: "weekly", detail: "Senam kebugaran bersama warga desa." }
-            ],
-            "2026-09-21": [{ title: "Prepare Sosialisasi", type: "prep", detail: "Persiapan proker Sosialisasi BUMDes." }],
-            "2026-09-22": [{ title: "Prepare Sosialisasi", type: "prep", detail: "Persiapan proker Sosialisasi BUMDes." }],
-            "2026-09-23": [{ title: "Prepare Sosialisasi", type: "prep", detail: "Persiapan proker Sosialisasi BUMDes." }],
-            "2026-09-24": [{ title: "Prepare Sosialisasi", type: "prep", detail: "Persiapan proker Sosialisasi BUMDes." }],
-            "2026-09-25": [
-                { title: "Prepare Sosialisasi", type: "prep", detail: "Persiapan proker Sosialisasi BUMDes." },
-                { title: "Bakti Sosial Masjid", type: "weekly", detail: "Gotong royong membersihkan masjid (khusus anggota KKN)." }
-            ],
-            "2026-09-26": [
-                { title: "Sosialisasi BUMDes", type: "peak", detail: "Pelaksanaan edukasi dan sosialisasi pemberdayaan BUMDes." },
-                { title: "Senam Pagi", type: "weekly", detail: "Senam kebugaran bersama warga desa." }
-            ],
-            "2026-09-27": [
-                { title: "Infrastruktur", type: "main", detail: "Pembuatan batas RT / Peta Lokasi / Penerangan Jalan." },
-                { title: "Senam Pagi", type: "weekly", detail: "Senam kebugaran bersama warga desa." }
-            ],
-            "2026-09-28": [{ title: "Infrastruktur", type: "main", detail: "Pembuatan batas RT / Peta Lokasi / Penerangan Jalan." }],
-            "2026-09-29": [{ title: "Infrastruktur", type: "main", detail: "Pembuatan batas RT / Peta Lokasi / Penerangan Jalan." }],
-            "2026-09-30": [{ title: "Infrastruktur", type: "main", detail: "Pembuatan batas RT / Peta Lokasi / Penerangan Jalan." }],
-            "2026-10-01": [{ title: "Finishing & Prepare", type: "prep", detail: "Penyelesaian akhir dan persiapan after-movie." }],
-            "2026-10-02": [
-                { title: "Finishing", type: "prep", detail: "Penyelesaian persiapan acara puncak." },
-                { title: "Malam Keakraban", type: "peak", detail: "Pemutaran after-movie dan perpisahan dengan warga." }
-            ],
-            "2026-10-03": [
-                { title: "Prepare Pulang", type: "prep", detail: "Beres-beres area posko persiapan pulang." },
-                { title: "Senam Pagi", type: "weekly", detail: "Senam kebugaran terakhir." }
-            ],
-            "2026-10-04": [
-                { title: "Kepulangan", type: "travel", detail: "Perjalanan pulang meninggalkan lokasi KKN." }
-            ]
+    <!-- Edit Modal Overlay -->
+    <div id="editModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="p-6 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800">
+                <h2 class="text-xl font-bold text-slate-800 dark:text-white">Edit Jadwal: <span id="modalDateLabel" class="text-indigo-600 dark:text-indigo-400"></span></h2>
+                <button id="closeModalBtn" class="text-slate-500 hover:text-slate-800 dark:hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            
+            <!-- Modal Body: Scrollable -->
+            <div class="p-6 overflow-y-auto flex-1 bg-white dark:bg-slate-900" id="modalEventList">
+                <!-- Form event dinamis muncul di sini -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-6 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex justify-between">
+                <button id="addEventRowBtn" class="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 font-medium">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" /></svg> Tambah Kegiatan
+                </button>
+                <div class="flex gap-3">
+                    <button id="cancelModalBtn" class="px-5 py-2.5 rounded-xl font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Batal</button>
+                    <button id="saveModalBtn" class="px-5 py-2.5 rounded-xl font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors flex items-center gap-2">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-800 text-white px-6 py-3 rounded-xl shadow-lg z-50 flex items-center gap-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-emerald-400" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+        <span id="toastMsg">Tersimpan</span>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =====================================================================
+        // KONFIGURASI FIREBASE
+        // =====================================================================
+        // INFO PENTING: Karena aplikasi ini berjalan di dalam Immersive environment, 
+        // kita menggunakan __firebase_config bawaan sistem agar terhindar dari Error Auth.
+        // Jika Anda memindahkan file HTML ini ke server Anda sendiri (Hosting sendiri), 
+        // hapus komentar configKelompok51 di bawah ini dan gunakan config tersebut!
+        
+        const configKelompok51 = {
+            apiKey: "AIzaSyCQyvNYDsQULKzpbBFDq89KAf20fI0J2fY",
+            authDomain: "kkn-kelompok-51.firebaseapp.com",
+            projectId: "kkn-kelompok-51",
+            storageBucket: "kkn-kelompok-51.firebasestorage.app",
+            messagingSenderId: "165107787678",
+            appId: "1:165107787678:web:bf742deee21b24d6abd88f",
+            measurementId: "G-PSZCZ660YV"
         };
 
-        // Konfigurasi CSS berdasarkan tipe event
+        const envAppId = typeof __app_id !== 'undefined' ? __app_id : 'kkn-kelompok-51-app';
+        const activeConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : configKelompok51;
+        const initialToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        const app = initializeApp(activeConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // Data Jadwal Awal (Default) jika database kosong
+        const defaultEvents = {
+            "2026-09-04": [{ title: "Keberangkatan", type: "travel", detail: "Perjalanan menuju lokasi posko di Desa Baramban." }],
+            "2026-09-05": [{ title: "Observasi & Adaptasi", type: "main", detail: "Pendekatan sosial, perkenalan, identifikasi potensi." }, { title: "Senam Pagi", type: "weekly", detail: "Senam bersama warga." }],
+            "2026-09-06": [{ title: "Observasi & Adaptasi", type: "main", detail: "Pendekatan sosial." }, { title: "Senam Pagi", type: "weekly", detail: "Senam bersama warga." }],
+            "2026-09-07": [{ title: "Observasi & Adaptasi", type: "main", detail: "Pendekatan sosial." }],
+            "2026-09-08": [{ title: "Observasi & Adaptasi", type: "main", detail: "Pendekatan sosial." }],
+            "2026-09-09": [{ title: "Observasi & Adaptasi", type: "main", detail: "Pendekatan sosial." }],
+            "2026-09-10": [{ title: "Prepare Maulid/Burdah", type: "prep", detail: "Persiapan acara peringatan malam Jumat." }, { title: "Maulid/Burdah (Malam)", type: "peak", detail: "Peringatan malam Jumat bersama warga." }],
+            "2026-09-11": [{ title: "Free / Prepare", type: "free", detail: "Persiapan proker selanjutnya." }, { title: "Bakti Sosial Masjid", type: "weekly", detail: "Gotong royong khusus anggota KKN." }],
+            "2026-09-12": [{ title: "Free / Prepare", type: "free", detail: "Persiapan proker selanjutnya." }, { title: "Senam Pagi", type: "weekly", detail: "Senam bersama warga." }],
+            "2026-09-13": [{ title: "Free / Prepare", type: "free", detail: "Persiapan proker selanjutnya." }, { title: "Senam Pagi", type: "weekly", detail: "Senam bersama warga." }],
+            "2026-09-14": [{ title: "Bakti Pendidikan", type: "main", detail: "Bantu mengajar di TPA atau Sekolah (Plan B: 5 hari fokus/pencar/rotasi)." }],
+            "2026-09-15": [{ title: "Bakti Pendidikan", type: "main", detail: "Bantu mengajar di TPA atau Sekolah." }],
+            "2026-09-16": [{ title: "Bakti Pendidikan", type: "main", detail: "Bantu mengajar di TPA atau Sekolah." }],
+            "2026-09-17": [{ title: "Bakti Pendidikan", type: "main", detail: "Bantu mengajar di TPA atau Sekolah." }],
+            "2026-09-18": [{ title: "Bakti Pendidikan", type: "main", detail: "Bantu mengajar di TPA atau Sekolah." }],
+            "2026-09-19": [{ title: "Prepare Sosialisasi", type: "prep", detail: "Persiapan proker BUMDes." }, { title: "Senam Pagi", type: "weekly", detail: "Senam bersama warga." }],
+            "2026-09-20": [{ title: "Prepare Sosialisasi", type: "prep", detail: "Persiapan proker BUMDes." }, { title: "Senam Pagi", type: "weekly", detail: "Senam bersama warga." }],
+            "2026-09-21": [{ title: "Prepare Sosialisasi", type: "prep", detail: "Persiapan proker BUMDes." }],
+            "2026-09-22": [{ title: "Prepare Sosialisasi", type: "prep", detail: "Persiapan proker BUMDes." }],
+            "2026-09-23": [{ title: "Prepare Sosialisasi", type: "prep", detail: "Persiapan proker BUMDes." }],
+            "2026-09-24": [{ title: "Prepare Sosialisasi", type: "prep", detail: "Persiapan proker BUMDes." }],
+            "2026-09-25": [{ title: "Prepare Sosialisasi", type: "prep", detail: "Persiapan proker BUMDes." }, { title: "Bakti Sosial Masjid", type: "weekly", detail: "Gotong royong khusus anggota KKN." }],
+            "2026-09-26": [{ title: "Sosialisasi BUMDes", type: "peak", detail: "Pelaksanaan edukasi dan pemberdayaan BUMDes." }, { title: "Senam Pagi", type: "weekly", detail: "Senam bersama warga." }],
+            "2026-09-27": [{ title: "Infrastruktur", type: "main", detail: "Batas RT / Peta Lokasi / Penerangan Jalan." }, { title: "Senam Pagi", type: "weekly", detail: "Senam bersama warga." }],
+            "2026-09-28": [{ title: "Infrastruktur", type: "main", detail: "Batas RT / Peta Lokasi / Penerangan Jalan." }],
+            "2026-09-29": [{ title: "Infrastruktur", type: "main", detail: "Batas RT / Peta Lokasi / Penerangan Jalan." }],
+            "2026-09-30": [{ title: "Infrastruktur", type: "main", detail: "Batas RT / Peta Lokasi / Penerangan Jalan." }],
+            "2026-10-01": [{ title: "Finishing & Prepare", type: "prep", detail: "Persiapan after-movie." }],
+            "2026-10-02": [{ title: "Finishing", type: "prep", detail: "Penyelesaian persiapan acara." }, { title: "Malam Keakraban", type: "peak", detail: "Pemutaran after-movie (Malam Sabtu)." }],
+            "2026-10-03": [{ title: "Prepare Pulang", type: "prep", detail: "Beres-beres posko." }, { title: "Senam Pagi", type: "weekly", detail: "Senam terakhir bersama warga." }],
+            "2026-10-04": [{ title: "Kepulangan", type: "travel", detail: "Perjalanan pulang dari lokasi KKN." }]
+        };
+
+        let currentEvents = {}; 
+        let isEditMode = false;
+        let activeEditDate = null; // Tgl yg sedang diedit di modal
+
         const typeStyles = {
-            main: "bg-blue-100 text-blue-800 border-blue-300 hover:bg-blue-200",
-            weekly: "bg-green-100 text-green-800 border-green-300 hover:bg-green-200",
-            prep: "bg-yellow-100 text-yellow-800 border-yellow-300 hover:bg-yellow-200",
-            free: "bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200",
-            peak: "bg-purple-100 text-purple-800 border-purple-300 hover:bg-purple-200 font-semibold shadow-sm",
-            travel: "bg-red-100 text-red-800 border-red-300 hover:bg-red-200 font-semibold"
+            main: "bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-900/60 dark:text-blue-200 dark:border-blue-700",
+            weekly: "bg-green-100 text-green-800 border-green-300 dark:bg-green-900/60 dark:text-green-200 dark:border-green-700",
+            prep: "bg-yellow-100 text-yellow-800 border-yellow-300 dark:bg-yellow-900/60 dark:text-yellow-200 dark:border-yellow-700",
+            free: "bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-600",
+            peak: "bg-purple-100 text-purple-900 border-purple-400 dark:bg-purple-900/60 dark:text-purple-200 dark:border-purple-600 font-bold",
+            travel: "bg-red-100 text-red-800 border-red-300 dark:bg-red-900/60 dark:text-red-200 dark:border-red-700 font-bold"
+        };
+        const typeLabels = {
+            main: "Utama", weekly: "Mingguan", prep: "Persiapan", free: "Libur", peak: "Event Puncak", travel: "Perjalanan"
         };
 
         const daysOfWeek = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
+        // Path Dokumen di Firebase (Aturan Wajib Immersive: artifacts/appId/public/data/collection)
+        const docRef = doc(db, 'artifacts', envAppId, 'public', 'data', 'kkn_schedule', 'main');
+
+        async function initApp() {
+            try {
+                // Auth Rule 3: Auth Before Queries
+                if (initialToken) {
+                    await signInWithCustomToken(auth, initialToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                
+                // Mendengarkan perubahan data secara realtime (Rule 2 & Mandatory Error Handling)
+                onSnapshot(docRef, (snapshot) => {
+                    if (snapshot.exists()) {
+                        currentEvents = snapshot.data().schedule || {};
+                        document.getElementById('syncStatus').classList.remove('hidden');
+                    } else {
+                        // Jika doc belum ada, buat awal dari defaultEvents
+                        currentEvents = JSON.parse(JSON.stringify(defaultEvents));
+                        saveToFirebase(currentEvents, false); 
+                    }
+                    document.getElementById('loadingOverlay').classList.add('hidden');
+                    renderCalendar();
+                }, (error) => {
+                    console.error("Firestore error:", error);
+                    showToast("Gagal memuat jadwal dari database", true);
+                    // Fallback to memory
+                    currentEvents = JSON.parse(JSON.stringify(defaultEvents));
+                    document.getElementById('loadingOverlay').classList.add('hidden');
+                    renderCalendar();
+                });
+            } catch (error) {
+                console.error("Auth Error:", error);
+                document.getElementById('loadingOverlay').classList.add('hidden');
+                currentEvents = JSON.parse(JSON.stringify(defaultEvents));
+                renderCalendar();
+            }
+        }
+
+        async function saveToFirebase(scheduleData, showNotification = true) {
+            try {
+                await setDoc(docRef, { schedule: scheduleData }, { merge: true });
+                if (showNotification) showToast("Jadwal berhasil disimpan ke awan!");
+            } catch (error) {
+                console.error("Save Error:", error);
+                if (showNotification) showToast("Gagal menyimpan ke awan", true);
+            }
+        }
+
         function generateMonthHTML(year, month, monthName, startDayIndex, totalDays) {
             let html = `
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                    <div class="bg-slate-800 text-white p-4 text-center">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden transition-colors">
+                    <div class="bg-indigo-900 dark:bg-indigo-950 text-white p-4 text-center">
                         <h2 class="text-xl font-bold uppercase tracking-wider">${monthName} ${year}</h2>
                     </div>
-                    <div class="grid grid-cols-7 gap-px bg-slate-200">
+                    <div class="grid grid-cols-1 md:grid-cols-7 gap-px bg-slate-200 dark:bg-slate-700">
             `;
 
-            // Render Header Hari (Minggu, Senin, ...)
+            // Header Hari (Desktop)
+            html += `<div class="hidden md:contents">`;
             daysOfWeek.forEach(day => {
                 const isWeekend = day === 'Minggu' || day === 'Sabtu';
-                const color = isWeekend ? 'text-red-500' : 'text-slate-700';
-                html += `<div class="bg-slate-50 text-center py-2 text-sm font-semibold ${color}">${day}</div>`;
+                const color = isWeekend ? 'text-red-500' : 'text-slate-700 dark:text-slate-300';
+                html += `<div class="bg-slate-50 dark:bg-slate-800 text-center py-3 text-sm font-semibold ${color} transition-colors">${day}</div>`;
             });
+            html += `</div>`;
 
-            // Render Slot Kosong Sebelum Tanggal 1
             let currentDayOfWeek = 0;
+            
+            // Slot kosong awal bulan (Desktop only)
             while (currentDayOfWeek < startDayIndex) {
-                html += `<div class="bg-white min-h-[120px] p-2 calendar-cell hidden md:block"></div>`; // Hidden in very small screens maybe, but keep for grid structure
+                html += `<div class="bg-white dark:bg-slate-900 min-h-[120px] p-2 calendar-cell hidden md:block transition-colors"></div>`;
                 currentDayOfWeek++;
             }
 
-            // Render Tanggal dan Event
+            // Render Hari Aktual
             for (let day = 1; day <= totalDays; day++) {
-                // Format tanggal YYYY-MM-DD
                 const dateString = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                const dailyEvents = events[dateString] || [];
+                const dailyEvents = currentEvents[dateString] || [];
                 
+                const dayOfWeekName = daysOfWeek[currentDayOfWeek % 7];
                 const isWeekend = (currentDayOfWeek % 7 === 0) || (currentDayOfWeek % 7 === 6);
-                const dayColor = isWeekend ? 'text-red-600 font-bold' : 'text-slate-800 font-semibold';
-                const bgToday = dailyEvents.length > 0 ? 'bg-white' : 'bg-slate-50/50';
+                const textDayColor = isWeekend ? 'text-red-600 dark:text-red-400 font-bold' : 'text-slate-800 dark:text-slate-300 font-semibold';
+                const bgToday = dailyEvents.length > 0 ? 'bg-white dark:bg-slate-800/50' : 'bg-slate-50/50 dark:bg-slate-900';
 
-                html += `<div class="calendar-cell min-h-[120px] p-1.5 md:p-2 border-t border-slate-100 ${bgToday} relative group transition-colors">
-                            <div class="text-right text-sm ${dayColor} mb-2">${day}</div>
-                            <div class="space-y-1">`;
+                // Interaksi Edit Mode
+                const editAttrs = isEditMode 
+                    ? `onclick="window.openEditModal('${dateString}')" class="calendar-cell cursor-pointer hover:border-indigo-500 hover:shadow-inner border-2 border-transparent transition-all p-2 md:p-3 bg-white dark:bg-slate-800 min-h-[100px] md:min-h-[140px] relative group"`
+                    : `class="calendar-cell min-h-[100px] md:min-h-[140px] p-2 md:p-3 border-t md:border border-slate-100 dark:border-slate-800 ${bgToday} relative transition-colors"`;
+
+                // Wrapper Cell
+                html += `<div ${editAttrs}>`;
                 
-                // Render setiap kegiatan (Pill/Badge) pada hari tersebut
+                // Indikator Edit
+                if(isEditMode) {
+                    html += `<div class="absolute top-2 left-2 opacity-50 group-hover:opacity-100 transition-opacity text-indigo-500"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" /></svg></div>`;
+                }
+
+                // Angka Tanggal (Mobile tampil dgn nama hari, Desktop cuma angka)
+                html += `
+                    <div class="text-right text-sm ${textDayColor} mb-3 flex justify-between md:block border-b border-slate-100 dark:border-slate-700 md:border-none pb-1 md:pb-0">
+                        <span class="md:hidden">${dayOfWeekName}</span>
+                        <span>${day}</span>
+                    </div>
+                    <div class="space-y-1.5 flex flex-col gap-1">`;
+                
+                // Render Kegiatan
                 dailyEvents.forEach(evt => {
                     html += `
-                        <div class="relative group/tooltip cursor-default">
-                            <div class="text-[10px] md:text-xs px-2 py-1.5 rounded-lg border leading-tight line-clamp-2 md:line-clamp-none ${typeStyles[evt.type]} transition-all duration-200">
-                                ${evt.title}
+                        <div class="relative group/tooltip cursor-default flex-1">
+                            <div class="text-[11px] md:text-xs px-2.5 py-1.5 rounded-lg border leading-tight ${typeStyles[evt.type]} shadow-sm transition-all duration-200">
+                                <strong>${evt.title}</strong>
+                                <p class="mt-0.5 opacity-90 line-clamp-1 md:hidden">${evt.detail}</p>
                             </div>
-                            <!-- Tooltip (Hanya muncul saat di-hover, disembunyikan saat cetak) -->
-                            <div class="no-print absolute z-10 bottom-full left-1/2 transform -translate-x-1/2 mb-1 hidden group-hover/tooltip:block w-48 bg-slate-900 text-white text-xs rounded py-2 px-3 shadow-xl pointer-events-none">
-                                <strong class="block mb-1 border-b border-slate-700 pb-1">${evt.title}</strong>
-                                <span>${evt.detail}</span>
+                            <!-- Tooltip (Hanya Desktop Hover) -->
+                            <div class="no-print absolute z-20 bottom-full left-1/2 transform -translate-x-1/2 mb-1 hidden md:group-hover/tooltip:block w-56 bg-slate-900 text-white text-xs rounded-lg py-2 px-3 shadow-xl pointer-events-none">
+                                <strong class="block mb-1 border-b border-slate-700 pb-1 text-indigo-200">${evt.title}</strong>
+                                <span class="leading-relaxed">${evt.detail}</span>
                                 <div class="absolute top-full left-1/2 transform -translate-x-1/2 -mt-px w-0 h-0 border-x-4 border-x-transparent border-t-4 border-t-slate-900"></div>
                             </div>
                         </div>
                     `;
                 });
 
+                if (dailyEvents.length === 0 && !isEditMode) {
+                     html += `<div class="text-xs text-slate-400 dark:text-slate-600 italic px-1 text-center md:text-left hidden md:block">Kosong</div>`;
+                }
+
                 html += `   </div>
                         </div>`;
                 currentDayOfWeek++;
             }
 
-            // Render Slot Kosong Setelah Tanggal Terakhir
+            // Slot kosong akhir bulan (Desktop only)
             while (currentDayOfWeek % 7 !== 0) {
-                html += `<div class="bg-white min-h-[120px] p-2 calendar-cell hidden md:block"></div>`;
+                html += `<div class="bg-white dark:bg-slate-900 min-h-[120px] p-2 calendar-cell hidden md:block transition-colors"></div>`;
                 currentDayOfWeek++;
             }
 
@@ -235,19 +378,204 @@
             return html;
         }
 
-        window.onload = function() {
+        function renderCalendar() {
             const container = document.getElementById('calendar-container');
+            const septHTML = generateMonthHTML(2026, 9, "September", 2, 30); // 1 Sept = Selasa (index 2)
+            const octHTML = generateMonthHTML(2026, 10, "Oktober", 4, 4);    // 1 Okt = Kamis (index 4)
             
-            // September 2026: 30 Hari, Dimulai pada hari Selasa (Index 2: Minggu=0, Senin=1, Selasa=2)
-            const septHTML = generateMonthHTML(2026, 9, "September", 2, 30);
-            
-            // Oktober 2026: Hanya menampilkan baris pertama sampai tanggal 4
-            // 1 Oktober 2026 adalah hari Kamis (Index 4)
-            // Meskipun Oktober ada 31 hari, kita hanya men-generate sampai tanggal 5 agar kalender tidak terlalu panjang (fokus pada masa KKN)
-            const octHTML = generateMonthHTML(2026, 10, "Oktober (Minggu Terakhir KKN)", 4, 4);
+            // Re-inject loading overlay if needed (it gets wiped out by innerHTML)
+            // But we actually only render when loaded, so no need overlay inside here anymore.
+            container.innerHTML = septHTML + `<div class="mt-8">` + octHTML + `</div>`;
+        }
 
-            container.innerHTML = septHTML + octHTML;
+        // Toggle Mode Edit
+        document.getElementById('editToggle').addEventListener('click', function() {
+            isEditMode = !isEditMode;
+            const textSpan = document.getElementById('editText');
+            
+            if (isEditMode) {
+                this.classList.remove('bg-slate-200', 'dark:bg-slate-800');
+                this.classList.add('bg-indigo-100', 'text-indigo-800', 'border-indigo-300', 'dark:bg-indigo-900', 'dark:text-indigo-200');
+                textSpan.innerText = "Mode Edit: AKTIF (Klik Tanggal)";
+                showToast("Mode Edit Aktif! Klik tanggal di kalender untuk mengubah jadwal.");
+            } else {
+                this.classList.add('bg-slate-200', 'dark:bg-slate-800');
+                this.classList.remove('bg-indigo-100', 'text-indigo-800', 'border-indigo-300', 'dark:bg-indigo-900', 'dark:text-indigo-200');
+                textSpan.innerText = "Mode Edit";
+            }
+            renderCalendar();
+        });
+
+        // Theme Toggle (Dark/Light)
+        const themeBtn = document.getElementById('themeToggle');
+        const sunIcon = document.getElementById('sunIcon');
+        const moonIcon = document.getElementById('moonIcon');
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            if (isDark) {
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+                localStorage.setItem('theme', 'light');
+            }
+        }
+        
+        themeBtn.addEventListener('click', toggleTheme);
+
+        // Set initial theme based on localStorage or OS preference
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            sunIcon.classList.add('hidden');
+            moonIcon.classList.remove('hidden');
+        } else {
+            sunIcon.classList.remove('hidden');
+            moonIcon.classList.add('hidden');
+        }
+
+        // Format Tgl Indonesia: 2026-09-04 -> 4 September 2026
+        function formatTanggalIndo(dateStr) {
+            const [y, m, d] = dateStr.split('-');
+            const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+            return `${parseInt(d)} ${months[parseInt(m)-1]} ${y}`;
+        }
+
+        const editModal = document.getElementById('editModal');
+        const modalEventList = document.getElementById('modalEventList');
+        let tempEditEvents = []; // Menyimpan sementara event saat diedit
+
+        window.openEditModal = function(dateStr) {
+            if (!isEditMode) return;
+            activeEditDate = dateStr;
+            document.getElementById('modalDateLabel').innerText = formatTanggalIndo(dateStr);
+            
+            // Copy data dari state utama ke temp
+            tempEditEvents = currentEvents[dateStr] ? JSON.parse(JSON.stringify(currentEvents[dateStr])) : [];
+            
+            renderModalForms();
+            
+            editModal.classList.remove('hidden');
+            document.body.classList.add('modal-open'); // Mencegah background scroll
         };
+
+        function closeEditModal() {
+            editModal.classList.add('hidden');
+            document.body.classList.remove('modal-open');
+            activeEditDate = null;
+        }
+
+        document.getElementById('closeModalBtn').addEventListener('click', closeEditModal);
+        document.getElementById('cancelModalBtn').addEventListener('click', closeEditModal);
+
+        function renderModalForms() {
+            modalEventList.innerHTML = '';
+            
+            if(tempEditEvents.length === 0) {
+                modalEventList.innerHTML = `<div class="text-center p-8 text-slate-500 dark:text-slate-400 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl">Belum ada kegiatan di hari ini. Klik "Tambah Kegiatan" di bawah.</div>`;
+                return;
+            }
+
+            tempEditEvents.forEach((evt, index) => {
+                const itemHtml = `
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200 dark:border-slate-700 mb-4 relative">
+                        <div class="absolute top-4 right-4">
+                            <button onclick="window.removeEventRow(${index})" class="text-red-500 hover:text-red-700 bg-red-50 dark:bg-red-900/30 p-1.5 rounded-lg" title="Hapus">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Judul Kegiatan</label>
+                                <input type="text" value="${evt.title}" onchange="window.updateTempEvent(${index}, 'title', this.value)" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-800 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Cth: Senam Pagi">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Kategori (Warna)</label>
+                                <select onchange="window.updateTempEvent(${index}, 'type', this.value)" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-800 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                                    ${Object.entries(typeLabels).map(([key, label]) => `<option value="${key}" ${evt.type === key ? 'selected' : ''}>${label}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Rincian Kegiatan</label>
+                                <textarea rows="2" onchange="window.updateTempEvent(${index}, 'detail', this.value)" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-800 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Jelaskan detail kegiatan...">${evt.detail}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                modalEventList.insertAdjacentHTML('beforeend', itemHtml);
+            });
+        }
+
+        window.updateTempEvent = function(index, field, value) {
+            if(tempEditEvents[index]) {
+                tempEditEvents[index][field] = value;
+            }
+        };
+
+        window.removeEventRow = function(index) {
+            tempEditEvents.splice(index, 1);
+            renderModalForms();
+        };
+
+        document.getElementById('addEventRowBtn').addEventListener('click', () => {
+            tempEditEvents.push({ title: "Kegiatan Baru", type: "main", detail: "" });
+            renderModalForms();
+            // Scroll to bottom
+            modalEventList.scrollTop = modalEventList.scrollHeight;
+        });
+
+        document.getElementById('saveModalBtn').addEventListener('click', () => {
+            if(!activeEditDate) return;
+            
+            // Validasi data kosong (opsional)
+            const cleanedEvents = tempEditEvents.filter(e => e.title.trim() !== "");
+            
+            // Perbarui state utama lokal agar langsung UI responsif
+            if(cleanedEvents.length > 0) {
+                currentEvents[activeEditDate] = cleanedEvents;
+            } else {
+                delete currentEvents[activeEditDate]; // Hapus jika kosong semua
+            }
+            
+            // Tutup modal & render (Optimistic UI update)
+            closeEditModal();
+            renderCalendar();
+            
+            // Simpan ke Firebase
+            saveToFirebase(currentEvents);
+        });
+
+        // Toast System
+        let toastTimeout;
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            
+            toastMsg.innerText = message;
+            
+            if (isError) {
+                toast.classList.replace('bg-slate-800', 'bg-red-600');
+                toast.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg> <span id="toastMsg" class="font-medium">${message}</span>`;
+            } else {
+                toast.classList.replace('bg-red-600', 'bg-slate-800');
+                toast.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-emerald-400" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg> <span id="toastMsg">${message}</span>`;
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Eksekusi Mulai App
+        window.onload = function() {
+            initApp(); // Inisialisasi Firebase & fetch data, yg nanti memanggil renderCalendar()
+        };
+
     </script>
 </body>
 </html>
